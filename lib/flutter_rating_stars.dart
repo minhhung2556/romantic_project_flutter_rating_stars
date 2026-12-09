@@ -207,7 +207,7 @@ class _RatingStarsState extends State<RatingStars>
                             .chain(
                               CurveTween(
                                 curve: Interval(
-                                  0.15 * index,
+                                  math.min(0.15 * index, 0.9),
                                   1.0,
                                   curve: Curves.elasticOut,
                                 ),

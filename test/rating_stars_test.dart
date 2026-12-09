@@ -171,4 +171,22 @@ void main() {
       expect(align.widthFactor, closeTo(0.5, 1e-9));
     });
   });
+
+  testWidgets('renders many stars without throwing', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RatingStars(
+            maxValue: 10,
+            starCount: 10,
+            value: 10,
+            animationDuration: Duration(milliseconds: 500),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
 }
