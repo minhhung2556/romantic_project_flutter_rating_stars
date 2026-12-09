@@ -1,9 +1,7 @@
-library flutter_rating_stars;
-
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_rating_stars/generated/assets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// This is a RatingStars widget. it shows a row of stars that describes how many scores a field gets.
 /// Star items have an action also that allows use in more cases.
@@ -105,24 +103,27 @@ class RatingStars extends StatefulWidget {
 
   /// Constructor
   const RatingStars({
-    Key? key,
+    super.key,
     this.value = 0,
     this.starCount = 5,
     this.starSize = 20,
     this.valueLabelColor = const Color(0xff9b9b9b),
     this.valueLabelTextStyle = const TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.w400,
-        fontStyle: FontStyle.normal,
-        fontSize: 12.0),
+      color: Colors.white,
+      fontWeight: FontWeight.w400,
+      fontStyle: FontStyle.normal,
+      fontSize: 12.0,
+    ),
     this.valueLabelRadius = 10,
     this.maxValue = 5,
     this.starSpacing = 2,
     this.maxValueVisibility = true,
     this.valueLabelVisibility = true,
     this.animationDuration = Duration.zero,
-    this.valueLabelPadding =
-        const EdgeInsets.symmetric(vertical: 1, horizontal: 8),
+    this.valueLabelPadding = const EdgeInsets.symmetric(
+      vertical: 1,
+      horizontal: 8,
+    ),
     this.valueLabelMargin = const EdgeInsets.only(right: 8),
     this.starOffColor = const Color(0xffe7e8ea),
     this.starColor = Colors.yellow,
@@ -130,10 +131,10 @@ class RatingStars extends StatefulWidget {
     this.starBuilder,
     this.axis = Axis.horizontal,
     this.angle = 0.0,
-  }) : super(key: key);
+  });
 
   @override
-  _RatingStarsState createState() => _RatingStarsState();
+  State<RatingStars> createState() => _RatingStarsState();
 }
 
 class _RatingStarsState extends State<RatingStars>
@@ -142,17 +143,20 @@ class _RatingStarsState extends State<RatingStars>
 
   @override
   void initState() {
-    _animationController =
-        AnimationController(vsync: this, duration: _calculateDuration());
+    _animationController = AnimationController(
+      vsync: this,
+      duration: _calculateDuration(),
+    );
     _animationController!.forward(from: 0);
     super.initState();
   }
 
   Duration _calculateDuration() {
-    var millis = (widget.animationDuration.inMilliseconds *
-            widget.value /
-            widget.maxValue)
-        .round();
+    var millis =
+        (widget.animationDuration.inMilliseconds *
+                widget.value /
+                widget.maxValue)
+            .round();
     return Duration(milliseconds: millis);
   }
 
@@ -179,17 +183,19 @@ class _RatingStarsState extends State<RatingStars>
           Container(
             padding: _buildInsets(widget.valueLabelPadding),
             margin: _buildInsets(widget.valueLabelMargin),
-            child: _buildLabel,
             decoration: BoxDecoration(
-                color: widget.valueLabelColor,
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.circular(widget.valueLabelRadius)),
+              color: widget.valueLabelColor,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(widget.valueLabelRadius),
+            ),
+            child: _buildLabel,
           ),
         Stack(
           children: [
             _buildListStars(
-                builder: (context, index) =>
-                    _starWidget(index, true, widget.starOffColor)),
+              builder: (context, index) =>
+                  _starWidget(index, true, widget.starOffColor),
+            ),
             IgnorePointer(
               child: AnimatedBuilder(
                 animation: _animationController!,
@@ -198,9 +204,15 @@ class _RatingStarsState extends State<RatingStars>
                     builder: (context) => _buildListStars(
                       builder: (context, index) => Transform.scale(
                         scale: Tween<double>(begin: 0.0, end: 1.0)
-                            .chain(CurveTween(
-                                curve: Interval(0.15 * index, 1.0,
-                                    curve: Curves.elasticOut)))
+                            .chain(
+                              CurveTween(
+                                curve: Interval(
+                                  0.15 * index,
+                                  1.0,
+                                  curve: Curves.elasticOut,
+                                ),
+                              ),
+                            )
                             .evaluate(_animationController!),
                         child: _starWidget(index, false, widget.starColor),
                       ),
@@ -218,28 +230,28 @@ class _RatingStarsState extends State<RatingStars>
   bool get isHorizontal => widget.axis == Axis.horizontal;
 
   Widget _buildClipRect({required WidgetBuilder builder}) {
-    final factor = math.max(0.0,
-        math.min(widget.maxValue.toDouble(), widget.value / widget.maxValue));
+    final factor = math.max(
+      0.0,
+      math.min(widget.maxValue.toDouble(), widget.value / widget.maxValue),
+    );
     return ClipRect(
-      child: Container(
-        child: Align(
-          widthFactor: isHorizontal ? factor : 1.0,
-          heightFactor: !isHorizontal ? factor : 1.0,
-          alignment: isHorizontal ? Alignment.centerLeft : Alignment.topCenter,
-          child: builder(context),
-        ),
+      child: Align(
+        widthFactor: isHorizontal ? factor : 1.0,
+        heightFactor: !isHorizontal ? factor : 1.0,
+        alignment: isHorizontal ? Alignment.centerLeft : Alignment.topCenter,
+        child: builder(context),
       ),
     );
   }
 
   Widget _starWidget(int index, bool action, [Color? color]) {
-    var _star = Transform.rotate(
+    final star = Transform.rotate(
       angle: widget.angle * math.pi / 180.0,
       child: widget.starBuilder != null
           ? SizedBox(
-              child: widget.starBuilder!(index, color),
               width: widget.starSize,
               height: widget.starSize,
+              child: widget.starBuilder!(index, color),
             )
           : Image.asset(
               Assets.assetsStarOff,
@@ -249,19 +261,24 @@ class _RatingStarsState extends State<RatingStars>
               color: color,
             ),
     );
-    if (!action) return _star;
+    if (!action) return star;
     return ElevatedButton(
       style: ButtonStyle(
-        shape: MaterialStateProperty.all<OutlinedBorder>(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(widget.starSize / 2))),
-        minimumSize: MaterialStateProperty.all<Size>(
-            Size(widget.starSize, widget.starSize)),
-        padding: MaterialStateProperty.all<EdgeInsets>(EdgeInsets.zero),
-        elevation: MaterialStateProperty.all<double>(0.0),
+        shape: WidgetStateProperty.all<OutlinedBorder>(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(widget.starSize / 2),
+          ),
+        ),
+        minimumSize: WidgetStateProperty.all<Size>(
+          Size(widget.starSize, widget.starSize),
+        ),
+        padding: WidgetStateProperty.all<EdgeInsets>(EdgeInsets.zero),
+        elevation: WidgetStateProperty.all<double>(0.0),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: MaterialStateProperty.all<Color>(Colors.transparent),
-        overlayColor:
-            MaterialStateProperty.all<Color>(widget.starColor.withOpacity(0.2)),
+        backgroundColor: WidgetStateProperty.all<Color>(Colors.transparent),
+        overlayColor: WidgetStateProperty.all<Color>(
+          widget.starColor.withValues(alpha: 0.2),
+        ),
         animationDuration: Duration(milliseconds: 100),
       ),
       onPressed: widget.onValueChanged == null
@@ -272,7 +289,7 @@ class _RatingStarsState extends State<RatingStars>
               // print('_RatingStarsState._starWidget.onValueChanged: $v');
               widget.onValueChanged!(v);
             },
-      child: _star,
+      child: star,
     );
   }
 
@@ -294,27 +311,24 @@ class _RatingStarsState extends State<RatingStars>
 
   Widget _buildListStars({required IndexedWidgetBuilder builder}) =>
       _buildMainLayout(
-        builder: (context) => List.generate(
-          widget.starCount,
-          (index) {
-            return Container(
-              margin: index == widget.starCount - 1
-                  ? null
-                  : EdgeInsets.symmetric(horizontal: widget.starSpacing / 2),
-              alignment: Alignment.center,
-              child: builder.call(context, index),
-            );
-          },
-        ),
+        builder: (context) => List.generate(widget.starCount, (index) {
+          return Container(
+            margin: index == widget.starCount - 1
+                ? null
+                : EdgeInsets.symmetric(horizontal: widget.starSpacing / 2),
+            alignment: Alignment.center,
+            child: builder.call(context, index),
+          );
+        }),
       );
 
   Widget get _buildLabel => RotatedBox(
-        quarterTurns: isHorizontal ? 0 : 1,
-        child: Text(
-          "${widget.value.toStringAsPrecision(2)}${widget.maxValueVisibility ? '/${widget.maxValue.toStringAsPrecision(2)}' : ''}",
-          style: widget.valueLabelTextStyle,
-        ),
-      );
+    quarterTurns: isHorizontal ? 0 : 1,
+    child: Text(
+      "${widget.value.toStringAsPrecision(2)}${widget.maxValueVisibility ? '/${widget.maxValue.toStringAsPrecision(2)}' : ''}",
+      style: widget.valueLabelTextStyle,
+    ),
+  );
 
   EdgeInsets _buildInsets(EdgeInsets insets) => isHorizontal
       ? insets
