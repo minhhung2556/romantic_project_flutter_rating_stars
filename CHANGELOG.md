@@ -9,9 +9,9 @@
 * **Fixed**:
   * `RatingStars` no longer throws an assertion when `starCount` is greater than 7 (the staggered star animation start is now clamped).
 * **Tests**:
-  * Added widget tests for `RatingStars`.
+  * Added widget tests for `RatingStars`, including fractional values (0.5, 1.5, 3.5, 4.5).
 * **Example**:
-  * Migrated to `material_ui` and simplified the example app, now showing a scale of 10, a hidden label with custom colors and spacing, and a read-only rating.
+  * Migrated to `material_ui` and simplified the example app, now showing a scale of 10, a hidden label with custom colors and spacing, and a read-only and fractional ratings.
   * Aligned the bundle id to `com.romanticdeveloper.example` and kept only the Android, iOS and web platform folders.
   * Upgraded the Android project (Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20) to build with Flutter 3.50.1.
 

@@ -172,6 +172,105 @@ void main() {
     });
   });
 
+  group('RatingStars fractional values', () {
+    // value, expected label (toStringAsPrecision(2)), expected clip factor.
+    const cases = <(double, String, double)>[
+      (0.5, '0.50/5.0', 0.1),
+      (1.5, '1.5/5.0', 0.3),
+      (3.5, '3.5/5.0', 0.7),
+      (4.5, '4.5/5.0', 0.9),
+    ];
+
+    for (final (value, label, factor) in cases) {
+      testWidgets('value $value shows "$label" and clips at $factor', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _wrap(
+            RatingStars(
+              value: value,
+              starBuilder: _star,
+              animationDuration: const Duration(milliseconds: 500),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text(label), findsOneWidget);
+        final align = tester
+            .widgetList<Align>(
+              find.descendant(
+                of: find.byType(ClipRect),
+                matching: find.byType(Align),
+              ),
+            )
+            .first;
+        expect(align.widthFactor, closeTo(factor, 1e-9));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('clips along the vertical axis for a fractional value', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          RatingStars(value: 3.5, axis: Axis.vertical, starBuilder: _star),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final align = tester
+          .widgetList<Align>(
+            find.descendant(
+              of: find.byType(ClipRect),
+              matching: find.byType(Align),
+            ),
+          )
+          .first;
+      expect(align.heightFactor, closeTo(0.7, 1e-9));
+      expect(align.widthFactor, 1.0);
+    });
+
+    testWidgets('animates from one fractional value to another', (
+      tester,
+    ) async {
+      Widget build(double v) => _wrap(
+        RatingStars(
+          value: v,
+          starBuilder: _star,
+          animationDuration: const Duration(milliseconds: 500),
+        ),
+      );
+      await tester.pumpWidget(build(1.5));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(build(3.5));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text('3.5/5.0'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reports a fractional value when maxValue is not the count', (
+      tester,
+    ) async {
+      double? received;
+      await tester.pumpWidget(
+        _wrap(
+          RatingStars(
+            maxValue: 12,
+            value: 1.5,
+            starBuilder: _star,
+            onValueChanged: (v) => received = v,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(ElevatedButton).at(2));
+      await tester.pumpAndSettle();
+      // 3rd star of 5 on a scale of 12 -> 3 * 12 / 5 = 7.2
+      expect(received, closeTo(7.2, 1e-9));
+    });
+  });
+
   testWidgets('renders many stars without throwing', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
