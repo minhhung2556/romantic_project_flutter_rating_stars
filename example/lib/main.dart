@@ -21,6 +21,7 @@ class ExamplePage extends StatefulWidget {
 
 class _ExamplePageState extends State<ExamplePage> {
   double _value = 3.5;
+  double _scaledValue = 7;
 
   void _onValueChanged(double value) => setState(() => _value = value);
 
@@ -57,6 +58,32 @@ class _ExamplePageState extends State<ExamplePage> {
               animationDuration: const Duration(milliseconds: 1000),
               angle: 12,
             ),
+            const Divider(height: 24),
+            const Text('Scale of 10, hidden max value'),
+            RatingStars(
+              maxValue: 10,
+              starCount: 10,
+              starSize: 16,
+              value: _scaledValue,
+              maxValueVisibility: false,
+              onValueChanged: (value) => setState(() => _scaledValue = value),
+              animationDuration: const Duration(milliseconds: 1000),
+            ),
+            const Divider(height: 24),
+            const Text('No label, custom colors and spacing'),
+            RatingStars(
+              value: _value,
+              starSize: 32,
+              starSpacing: 8,
+              starColor: Colors.pink,
+              starOffColor: Colors.pink.shade50,
+              valueLabelVisibility: false,
+              onValueChanged: _onValueChanged,
+              animationDuration: const Duration(milliseconds: 1000),
+            ),
+            const Divider(height: 24),
+            const Text('Read-only'),
+            const RatingStars(value: 4, valueLabelColor: Colors.teal),
           ],
         ),
       ),
